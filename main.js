@@ -362,6 +362,19 @@ function initEffects() {
   }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
   $$('.reveal').forEach((el) => io.observe(el));
 
+  // skill tooltips: keep inside the screen (tap on touch, hover on desktop)
+  $$('.chip').forEach((c) => {
+    const tip = $('.tip', c); if (!tip) return;
+    const fit = () => {
+      tip.style.marginLeft = '0px';
+      const r = c.getBoundingClientRect(), w = Math.min(tip.offsetWidth, innerWidth - 24);
+      const left = r.left + r.width / 2 - w / 2;
+      const shift = Math.max(12 - left, 0) - Math.max(left + w - (innerWidth - 12), 0);
+      tip.style.marginLeft = `${Math.round(shift)}px`;
+    };
+    c.addEventListener('pointerenter', fit); c.addEventListener('focus', fit);
+  });
+
   // spotlight cards
   addEventListener('pointermove', (e) => {
     const c = e.target.closest?.('.spot'); if (!c) return;
