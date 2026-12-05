@@ -57,7 +57,7 @@ body {
   -webkit-font-smoothing: antialiased; overflow-x: clip;
   transition: background .4s var(--ease), color .4s var(--ease);
 }
-img { max-width: 100%; display: block; }
+img { max-width: 100%; height: auto; display: block; }
 a { color: inherit; text-decoration: none; }
 button { font: inherit; color: inherit; cursor: pointer; background: none; border: 0; }
 svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
@@ -169,12 +169,64 @@ h2 { font-size: clamp(34px, 5vw, 60px); font-weight: 700; max-width: 16ch; }
 .socials { display: flex; gap: 8px; margin-left: 6px; }
 
 .hero-visual { display: grid; place-items: center; }
-.portrait-wrap { position: relative; width: min(400px, 100%); aspect-ratio: 4 / 4.6; transform-style: preserve-3d; transition: transform .4s var(--ease); }
-.portrait-ring { position: absolute; inset: -14px; border-radius: 34px; background: conic-gradient(from 180deg, var(--accent), var(--violet), transparent 60%, var(--accent)); opacity: .55; filter: blur(.5px); animation: spin 14s linear infinite; mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; padding: 2px; }
-@keyframes spin { to { filter: hue-rotate(360deg); } }
-.portrait { margin: 0; position: absolute; inset: 0; border-radius: 28px; overflow: hidden; background: #d9dbe0; box-shadow: var(--shadow); }
-.portrait img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; }
-.portrait::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 60%, rgba(10,10,12,.35)); }
+/* --- Pop-out portrait stage ---------------------------------
+   Stage is a square-ish container sized in container units (cqw).
+   Orb: circle of radius --r centred at (50%, --cy).
+   The cut-out image is masked to (orb circle) ∪ (everything above the orb's
+   centre line) so the body sits inside the orb and the head pops out of it. */
+.stage {
+  --r: 40cqw; --cy: 70cqw;
+  position: relative; width: min(470px, 100%); aspect-ratio: 1 / 1.12;
+  container-type: inline-size; transform-style: preserve-3d; transition: transform .5s var(--ease);
+}
+.orb {
+  position: absolute; left: calc(50% - var(--r)); top: calc(var(--cy) - var(--r));
+  width: calc(var(--r) * 2); aspect-ratio: 1; border-radius: 50%; overflow: hidden;
+  background:
+    radial-gradient(circle at 32% 26%, #f1ffc2 0%, var(--accent) 34%, #93d13a 58%, #5b3fd6 118%);
+  box-shadow: 0 0 0 1px rgba(255,255,255,.08), 0 40px 90px -30px color-mix(in srgb, var(--accent) 70%, transparent), inset 0 -30px 60px rgba(40, 20, 90, .35);
+}
+.orb::after { /* subtle grain */
+  content: ""; position: absolute; inset: 0; opacity: .22; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.orb-lines { position: absolute; inset: 0; border-radius: 50%;
+  background: repeating-radial-gradient(circle at 50% 50%, transparent 0 18px, rgba(10,10,12,.07) 18px 19px); }
+.cutout {
+  --imgw: 92cqw; --imgh: calc(var(--imgw) * 1.0144); --imgtop: calc(111cqw - var(--imgh));
+  --my: calc(var(--cy) - var(--imgtop));            /* orb centre, in the image's own box */
+  position: absolute; left: calc(50% - var(--imgw) / 2); top: var(--imgtop); width: var(--imgw); max-width: none;
+  filter: drop-shadow(0 18px 30px rgba(0,0,0,.35));
+  -webkit-mask-image: radial-gradient(circle var(--r) at 50% var(--my), #000 calc(var(--r) - 1px), transparent var(--r)), linear-gradient(#000, #000);
+          mask-image: radial-gradient(circle var(--r) at 50% var(--my), #000 calc(var(--r) - 1px), transparent var(--r)), linear-gradient(#000, #000);
+  -webkit-mask-size: 100% 100%, 100% var(--my); mask-size: 100% 100%, 100% var(--my);
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+  -webkit-mask-position: 0 0, 0 0; mask-position: 0 0, 0 0;
+  pointer-events: none;
+}
+.ring-text {
+  position: absolute; left: calc(50% - var(--r) - 9cqw); top: calc(var(--cy) - var(--r) - 9cqw);
+  width: calc(var(--r) * 2 + 18cqw); height: calc(var(--r) * 2 + 18cqw); overflow: visible;
+  animation: rotate 32s linear infinite;
+}
+.ring-text { stroke: none; }
+.ring-text text { font-family: var(--font-mono); font-size: 7px; letter-spacing: 1.2px; fill: var(--muted); stroke: none; font-weight: 500; }
+.orbit {
+  position: absolute; left: calc(50% - var(--r) - 3.5cqw); top: calc(var(--cy) - var(--r) - 3.5cqw);
+  width: calc(var(--r) * 2 + 7cqw); aspect-ratio: 1; border-radius: 50%;
+  border: 1px dashed color-mix(in srgb, var(--text) 18%, transparent); animation: rotate 18s linear infinite reverse;
+}
+.orbit .dot { position: absolute; width: 10px; height: 10px; margin: -5px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 14px 3px color-mix(in srgb, var(--accent) 70%, transparent); }
+.orbit .d1 { left: 50%; top: 0; }
+.orbit .d2 { left: 6.7%; top: 75%; width: 7px; height: 7px; margin: -3.5px; background: var(--violet); box-shadow: 0 0 12px 3px color-mix(in srgb, var(--violet) 70%, transparent); }
+@keyframes rotate { to { transform: rotate(360deg); } }
+.name-tag {
+  position: absolute; left: 50%; bottom: 0; transform: translateX(-50%) translateZ(30px);
+  display: inline-flex; align-items: center; gap: 8px; white-space: nowrap;
+  padding: 8px 16px; border-radius: 999px; font-family: var(--font-mono); font-size: 12px; font-weight: 500;
+  background: color-mix(in srgb, var(--bg) 85%, transparent); color: var(--text); border: 1px solid var(--border-strong);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); box-shadow: var(--shadow);
+}
 .chip-float {
   position: absolute; display: flex; align-items: center; gap: 10px; padding: 10px 14px 10px 10px; border-radius: 16px;
   background: color-mix(in srgb, var(--surface) 82%, transparent); border: 1px solid var(--border-strong);
@@ -186,9 +238,9 @@ h2 { font-size: clamp(34px, 5vw, 60px); font-weight: 700; max-width: 16ch; }
 .chip-float .ico svg { width: 17px; height: 17px; color: var(--accent-text); }
 .chip-float .ico { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 10px; background: var(--surface-2); font-size: 16px; }
 .chip-float .ico-ai { background: var(--accent); color: var(--accent-ink); font-family: var(--font-mono); font-weight: 600; font-size: 12px; }
-.f1 { left: -46px; top: 12%; }
-.f2 { right: -54px; top: 46%; animation-delay: -2s; }
-.f3 { left: -26px; bottom: 6%; animation-delay: -4s; }
+.f1 { left: -12%; top: 7%; }
+.f2 { right: -14%; top: 58%; animation-delay: -2s; }
+.f3 { left: -14%; bottom: 17%; animation-delay: -4s; }
 @keyframes float { 50% { translate: 0 -10px; } }
 
 .stats { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--border); border-radius: var(--radius); background: color-mix(in srgb, var(--surface) 55%, transparent); backdrop-filter: blur(8px); }
@@ -407,7 +459,7 @@ dialog::backdrop { background: rgba(5, 5, 8, .82); backdrop-filter: blur(8px); }
 .js .reveal.in { opacity: 1; transform: none; }
 
 /* ---------- Responsive ---------- */
-@media (max-width: 1280px) { .f2 { right: -18px; } .f1 { left: -24px; } }
+@media (max-width: 1280px) { .f1 { left: -4%; } .f2 { right: -4%; } .f3 { left: -6%; } }
 @media (max-width: 1080px) {
   .kbd-btn kbd { display: none; }
   .kbd-btn { padding: 7px 14px; }
@@ -423,8 +475,8 @@ dialog::backdrop { background: rgba(5, 5, 8, .82); backdrop-filter: blur(8px); }
   .menu-btn { display: grid; }
   .hero { grid-template-columns: minmax(0, 1fr); padding-top: 120px; min-height: auto; }
   .hero-visual { order: -1; }
-  .portrait-wrap { width: min(300px, 78%); }
-  .f1 { left: -30px; } .f2 { right: -40px; } .f3 { left: -20px; }
+  .stage { width: min(380px, 92%); }
+  .f1 { left: -2%; top: 4%; } .f2 { right: -2%; } .f3 { left: -2%; }
   .stats { grid-template-columns: 1fr 1fr; }
   .stat:nth-child(3) { border-left: 0; }
   .stat:nth-child(n+3) { border-top: 1px solid var(--border); }
@@ -454,7 +506,9 @@ dialog::backdrop { background: rgba(5, 5, 8, .82); backdrop-filter: blur(8px); }
   .stat b { font-size: 34px; }
   .chip-float { font-size: 12px; padding: 8px 10px 8px 8px; }
   .chip-float .ico { width: 28px; height: 28px; }
-  .f1 { left: -18px; top: 6%; } .f2 { right: -22px; } .f3 { display: none; }
+  .f1 { left: 0; top: 2%; } .f2 { right: 0; top: 71%; } .f3 { display: none; }
+  .ring-text text { font-size: 7.4px; }
+  .name-tag { font-size: 11px; padding: 7px 12px; }
   .socials { margin-left: 0; }
   .btn-lg { font-size: 14px; padding: 14px 18px; }
   .lb-nav { width: 38px; height: 38px; }
