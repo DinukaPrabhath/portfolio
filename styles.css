@@ -533,3 +533,7 @@ dialog::backdrop { background: rgba(5, 5, 8, .82); backdrop-filter: blur(8px); }
   .js .hero-photo img, .js .hero-photo::before, .js .scroll-cue { opacity: 1 !important; }
   .cursor-glow { display: none; }
 }
+
+/* no logo: keep links centred, actions on the right */
+.nav-links { position: absolute; left: 50%; transform: translateX(-50%); }
+.nav-actions { margin-left: auto; }
