@@ -148,7 +148,7 @@ const TIMELINE = [
   { when: 'May — Aug 2025', title: 'iTrust Mobile (web)', text: 'Laravel marketplace for certified second-hand iPhones.', c: '#f5c451', id: 'itrust-web' },
   { when: 'May — Jun 2025', title: 'InsightNow', text: 'React + Express news app on NewsAPI.', c: '#818cf8', id: 'insightnow' },
   { when: 'Jan — Apr 2025', title: 'iTrust Desktop (Java)', text: 'Layered MVC shop system with a hand-made Swing UI kit.', c: '#6366f1', id: 'itrust-desktop' },
-  { when: 'Aug 2024', title: 'Started at LNBTI', text: 'Began Software Engineering at LNBTI — Japanese IT University.', c: '#c8f560' },
+  { when: 'Aug 2024', title: 'Started at LNBTI', text: 'Began Software Engineering at LNBTI — Japanese IT University.', c: '#f05a22' },
 ];
 
 const SKILLS = [
@@ -334,7 +334,7 @@ function initPalette() {
 function toggleTheme() {
   const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
   document.documentElement.dataset.theme = next;
-  $('meta[name="theme-color"]').content = next === 'light' ? '#f5f4ef' : '#0a0a0c';
+  $('meta[name="theme-color"]').content = next === 'light' ? '#f5f4ef' : '#1c1c1c';
   try { localStorage.setItem('dp-theme', next); } catch (e) {}
 }
 
@@ -389,14 +389,11 @@ function initEffects() {
 
   // rotating role
   const w = $('#rotWord'); let ri = 0;
-  if (!reduce) setInterval(() => { w.classList.add('out'); setTimeout(() => { ri = (ri + 1) % ROLES.length; w.textContent = ROLES[ri]; w.classList.remove('out'); }, 350); }, 2600);
+  if (w && !reduce) setInterval(() => { w.classList.add('out'); setTimeout(() => { ri = (ri + 1) % ROLES.length; w.textContent = ROLES[ri]; w.classList.remove('out'); }, 350); }, 2600);
 
-  // portrait tilt
-  const pw = $('#portrait');
-  if (!reduce && matchMedia('(pointer: fine)').matches) {
-    pw.addEventListener('pointermove', (e) => { const r = pw.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5; pw.style.transform = `perspective(900px) rotateY(${x * 10}deg) rotateX(${-y * 10}deg)`; });
-    pw.addEventListener('pointerleave', () => (pw.style.transform = ''));
-  }
+  // hero photo: gentle parallax on scroll
+  const hp = $('.hero-photo');
+  if (hp && !reduce) addEventListener('scroll', () => { const y = scrollY; if (y < innerHeight) hp.style.transform = `translateY(${y * 0.12}px)`; }, { passive: true });
 }
 
 /* ---------- nav / misc ---------- */
@@ -421,4 +418,4 @@ initLightbox();
 initPalette();
 initNav();
 initEffects();
-console.log('%cHey there 👋  Like what you see? → dinukaprabhath53@gmail.com', 'font:600 14px system-ui;color:#c8f560;background:#0a0a0c;padding:8px 12px;border-radius:8px');
+console.log('%cHey there 👋  Like what you see? → dinukaprabhath53@gmail.com', 'font:600 14px system-ui;color:#f05a22;background:#1c1c1c;padding:8px 12px;border-radius:8px');
