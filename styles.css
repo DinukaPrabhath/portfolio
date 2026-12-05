@@ -113,11 +113,15 @@ kbd { font-family: var(--font-mono); font-size: 11px; padding: 2px 6px; border: 
 [data-theme="light"] .i-sun { display: none; }
 [data-theme="light"] .i-moon { display: block; }
 .menu-btn { display: none; }
+.i-close { display: none; }
+.menu-btn.open .i-menu { display: none; }
+.menu-btn.open .i-close { display: block; }
 .mobile-menu {
   position: fixed; top: 76px; left: 16px; right: 16px; z-index: 49; padding: 10px;
   display: grid; gap: 2px; border-radius: 20px; background: var(--surface); border: 1px solid var(--border-strong); box-shadow: var(--shadow);
 }
 .mobile-menu[hidden] { display: none; }
+.mobile-menu { animation: pop .2s var(--ease); }
 .mobile-menu a { padding: 14px 16px; border-radius: 12px; font-weight: 600; font-size: 17px; }
 .mobile-menu a:hover { background: var(--surface-2); }
 
@@ -435,6 +439,10 @@ dialog::backdrop { background: rgba(5, 5, 8, .82); backdrop-filter: blur(8px); }
   .contact-links { grid-template-columns: 1fr; }
 }
 @media (max-width: 600px) {
+  .tl h4 a, .mini a.more, .to-top { display: inline-flex; align-items: center; min-height: 44px; }
+  .tl h4 { margin: 0; }
+  .footer { flex-direction: column; gap: 4px; }
+  .chip .tip { max-width: 200px; }
   .section { padding-top: 80px; }
   .kbd-btn { display: none; }
   .card { padding: 22px; }

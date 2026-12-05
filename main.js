@@ -401,8 +401,12 @@ function initEffects() {
 /* ---------- nav / misc ---------- */
 function initNav() {
   const btn = $('#menuBtn'), menu = $('#mobileMenu');
-  btn.onclick = () => { const o = menu.hidden; menu.hidden = !o; btn.setAttribute('aria-expanded', o); };
-  $$('a', menu).forEach((a) => a.addEventListener('click', () => { menu.hidden = true; btn.setAttribute('aria-expanded', false); }));
+  const setMenu = (open) => { menu.hidden = !open; btn.setAttribute('aria-expanded', open); btn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu'); btn.classList.toggle('open', open); };
+  btn.onclick = (e) => { e.stopPropagation(); setMenu(menu.hidden); };
+  $$('a', menu).forEach((a) => a.addEventListener('click', () => setMenu(false)));
+  document.addEventListener('click', (e) => { if (!menu.hidden && !menu.contains(e.target)) setMenu(false); });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) setMenu(false); });
+  addEventListener('resize', () => { if (innerWidth > 900 && !menu.hidden) setMenu(false); });
   $('#themeToggle').onclick = toggleTheme;
   $('#copyEmail').onclick = copyEmail;
   $('#year').textContent = new Date().getFullYear();
