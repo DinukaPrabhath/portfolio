@@ -160,13 +160,14 @@ h2 { font-size: clamp(34px, 5vw, 60px); font-weight: 700; max-width: 16ch; }
     linear-gradient(90deg, #262626, transparent 55%);
 }
 .hero-photo { position: absolute; z-index: 1; top: 0; bottom: 0; right: calc(50% - 50vw); width: min(58vw, 940px); overflow: hidden; pointer-events: none; will-change: transform; }
+.hero-photo::before { content: ""; position: absolute; right: 8%; top: 8%; width: 70%; height: 80%; border-radius: 50%; background: radial-gradient(closest-side, rgba(240,90,34,.34), rgba(240,90,34,.10) 55%, transparent 100%); filter: blur(46px); }
 .hero-photo img {
-  position: absolute; bottom: 0; right: -3vw; height: min(86%, 820px); width: auto; max-width: none;
-  -webkit-mask-image: linear-gradient(to top, transparent 0, #000 30%), linear-gradient(to right, transparent 0, #000 26%);
+  position: absolute; bottom: 0; right: -3vw; height: min(102%, 960px); width: auto; max-width: none;
+  -webkit-mask-image: linear-gradient(to top, transparent 0, #000 16%), linear-gradient(to right, transparent 0, #000 12%);
   -webkit-mask-composite: source-in;
-  mask-image: linear-gradient(to top, transparent 0, #000 30%), linear-gradient(to right, transparent 0, #000 26%);
+  mask-image: linear-gradient(to top, transparent 0, #000 16%), linear-gradient(to right, transparent 0, #000 12%);
   mask-composite: intersect;
-  filter: brightness(.8) contrast(1.06) saturate(.92) drop-shadow(0 0 2px rgba(255,150,90,.55)) drop-shadow(0 0 22px rgba(240,90,34,.28));
+  filter: drop-shadow(0 0 1px rgba(255,170,120,.5)) drop-shadow(0 0 26px rgba(240,90,34,.24));
 }
 .hero-copy { position: relative; z-index: 2; max-width: 660px; }
 [data-theme="light"] .hero::before { background: radial-gradient(45% 60% at 70% 45%, var(--spot-1), transparent 72%); }
@@ -424,8 +425,9 @@ dialog::backdrop { background: rgba(5, 5, 8, .82); backdrop-filter: blur(8px); }
   .hero::before { background: radial-gradient(70% 45% at 50% 28%, var(--spot-1), transparent 70%); }
   .hero-photo { position: relative; right: auto; width: auto; height: min(118vw, 560px); margin: 0 -16px; }
   .hero-photo img { right: auto; left: 50%; translate: -50% 0; height: 100%;
-    -webkit-mask-image: linear-gradient(to top, transparent 0, #000 38%); mask-image: linear-gradient(to top, transparent 0, #000 38%); }
-  .hero-copy { margin-top: -110px; }
+    -webkit-mask-image: linear-gradient(to top, transparent 0, #000 22%); mask-image: linear-gradient(to top, transparent 0, #000 22%); }
+  .hero-photo::before { right: 15%; top: 6%; width: 70%; height: 70%; }
+  .hero-copy { margin-top: -64px; }
   .scroll-cue { display: none; }
   .stats { grid-template-columns: 1fr 1fr; }
   .stat:nth-child(3) { border-left: 0; }
@@ -454,7 +456,7 @@ dialog::backdrop { background: rgba(5, 5, 8, .82); backdrop-filter: blur(8px); }
   .b-edu, .b-principles, .b-loc { grid-column: auto; }
   .stat { padding: 18px; }
   .stat b { font-size: 34px; }
-  .hero-copy { margin-top: -80px; }
+  .hero-copy { margin-top: -44px; }
   .overline { font-size: 13px; gap: 10px; } .overline::before { width: 26px; }
   .hero-role { letter-spacing: .1em; }
   .hero-social { gap: 10px; margin-top: 30px; }
@@ -474,4 +476,5 @@ dialog::backdrop { background: rgba(5, 5, 8, .82); backdrop-filter: blur(8px); }
 .static .hero { min-height: 900px; }
 @media (max-width: 900px) { .static .hero { min-height: 0; } }
 @media (max-width: 380px) { .nav-cta { display: none; } }
-[data-theme="light"] .hero-photo img { filter: none; }
+[data-theme="light"] .hero-photo img { filter: drop-shadow(0 20px 40px rgba(0,0,0,.18)); }
+[data-theme="light"] .hero-photo::before { opacity: .55; }
