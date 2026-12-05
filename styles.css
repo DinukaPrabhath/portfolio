@@ -405,7 +405,9 @@ dialog::backdrop { background: rgba(5, 5, 8, .82); backdrop-filter: blur(8px); }
 /* ---------- Responsive ---------- */
 @media (max-width: 1280px) { .f2 { right: -18px; } .f1 { left: -24px; } }
 @media (max-width: 1080px) {
-  .kbd-btn span, .kbd-btn kbd:first-of-type { display: none; }
+  .kbd-btn kbd { display: none; }
+  .kbd-btn { padding: 7px 14px; }
+  .kbd-btn span { margin: 0; }
   .project, .project.alt { grid-template-columns: minmax(0, 1fr); }
   .project.alt .p-body { order: 0; }
   .p-media, .project.alt .p-media { border: 0; border-top: 1px solid var(--border); }
