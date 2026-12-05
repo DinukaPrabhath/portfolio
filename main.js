@@ -448,9 +448,25 @@ function initMotion() {
   Promise.race([document.fonts?.ready ?? Promise.resolve(), new Promise((r) => setTimeout(r, 400))]).then(() => requestAnimationFrame(go));
   setTimeout(go, 2500); // safety net
 
+  // nav: hide on scroll down, show on scroll up (works with reduced motion too)
+  {
+    const navEl = $('.nav'), menuEl = $('#mobileMenu');
+    let last = scrollY, tk = false;
+    const upd = () => {
+      const y = scrollY, dy = y - last; tk = false;
+      if (Math.abs(dy) < 6) return;
+      last = y;
+      if (!navEl) return;
+      if (dy > 0 && y > 120 && menuEl?.hidden !== false) navEl.classList.add('hide');
+      else if (dy < 0 || y < 80) navEl.classList.remove('hide');
+    };
+    addEventListener('scroll', () => { if (!tk) { tk = true; requestAnimationFrame(upd); } }, { passive: true });
+    // keep it visible while keyboard-focusing inside it
+    navEl?.addEventListener('focusin', () => navEl.classList.remove('hide'));
+  }
+
   if (reduce) return;
 
-  const nav = $('.nav'), menu = $('#mobileMenu');
   const photo = $('.hero-photo'), copy = $('.hero-copy');
   const track = $('#marquee');
   const mq = track?.getAnimations?.()[0];
@@ -496,10 +512,6 @@ function initMotion() {
       const k = Math.min(1, y / (innerHeight * 0.8));
       if (photo) photo.style.transform = `translate3d(0, ${y * 0.14}px, 0)`;
       if (copy) { copy.style.opacity = String(1 - k * 0.9); copy.style.transform = `translate3d(0, ${y * -0.12}px, 0)`; }
-    }
-    if (nav && menu?.hidden !== false) {
-      if (y > 480 && dy > 4) nav.classList.add('hide');
-      else if (dy < -4 || y < 200) nav.classList.remove('hide');
     }
     ticking = false; kick();
   };
