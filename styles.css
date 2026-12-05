@@ -480,3 +480,56 @@ dialog::backdrop { background: rgba(5, 5, 8, .82); backdrop-filter: blur(8px); }
 @media (max-width: 380px) { .nav-cta { display: none; } }
 [data-theme="light"] .hero-photo img { filter: drop-shadow(0 20px 40px rgba(0,0,0,.18)); }
 [data-theme="light"] .hero-photo::before { opacity: .55; }
+
+/* =========================================================
+   Motion layer
+   ========================================================= */
+/* hero intro: masked name lines + staggered copy + photo reveal */
+.ln { display: block; overflow: hidden; padding-bottom: .1em; margin-bottom: -.1em; }
+.ln > span { display: block; }
+.js .ln > span { transform: translateY(108%); }
+.js.ready .ln > span { transform: none; transition: transform 1.1s var(--ease) .38s; }
+.js.ready .ln:nth-child(2) > span { transition-delay: .5s; }
+.js .intro { opacity: 0; transform: translateY(22px); }
+.js.ready .intro { opacity: 1; transform: none; transition: opacity .9s var(--ease), transform .9s var(--ease); transition-delay: calc(.28s + var(--i, 0) * .1s); }
+.js .hero-photo img { opacity: 0; }
+.js .hero-photo::before { opacity: 0; }
+.js .scroll-cue { opacity: 0; }
+.js.ready .hero-photo img { opacity: 1; animation: photoIn 1.5s var(--ease) .12s backwards; }
+.js.ready .hero-photo::before { opacity: var(--glow-o, 1); animation: glowIn 2.2s var(--ease) .3s backwards, breathe 7s ease-in-out 2.6s infinite; }
+.js.ready .scroll-cue { opacity: 1; transition: opacity 1s .9s; }
+.js:not(.ready) .nav { opacity: 0; }
+.js.ready .nav { animation: navIn .9s var(--ease) .05s backwards; }
+@keyframes photoIn { from { opacity: 0; scale: 1.07; } to { opacity: 1; scale: 1; } }
+@keyframes glowIn { from { opacity: 0; } to { opacity: var(--glow-o, 1); } }
+@keyframes breathe { 50% { scale: 1.08; } }
+@keyframes navIn { from { opacity: 0; translate: 0 -22px; } }
+
+/* mouse parallax on portrait + glow (vars set from JS) */
+.hero-photo img { transform: translate3d(calc(var(--px, 0) * -16px), calc(var(--py, 0) * -9px), 0); }
+.hero-photo::before { translate: calc(var(--px, 0) * 34px) calc(var(--py, 0) * 22px); }
+[data-theme="light"] .hero-photo { --glow-o: .55; }
+
+/* nav hides on scroll down, returns on scroll up */
+.nav { transition: box-shadow .3s, border-color .3s, background .3s, translate .55s var(--ease); }
+.nav.hide { translate: 0 -160%; }
+
+/* masked word reveal for section headings */
+.js .w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .14em; margin-bottom: -.14em; }
+.js .w > span { display: inline-block; transform: translateY(112%); transition: transform .95s var(--ease); transition-delay: calc(var(--wi, 0) * 55ms + .1s); }
+.js .in .w > span, .js .w.in > span { transform: none; }
+
+/* magnetic buttons */
+.magnetic { transition: translate .4s var(--ease), background .25s, color .25s, transform .25s var(--ease), border-color .25s, box-shadow .25s; }
+
+/* soft cursor glow */
+.cursor-glow { position: fixed; z-index: -1; left: 0; top: 0; width: 520px; height: 520px; border-radius: 50%; pointer-events: none; opacity: 0; transition: opacity .5s;
+  background: radial-gradient(closest-side, rgba(240, 90, 34, .10), transparent); }
+.cursor-glow.on { opacity: 1; }
+[data-theme="light"] .cursor-glow { background: radial-gradient(closest-side, rgba(240, 90, 34, .10), transparent); }
+
+@media (prefers-reduced-motion: reduce) {
+  .js .ln > span, .js .intro, .js .w > span { transform: none !important; opacity: 1 !important; }
+  .js .hero-photo img, .js .hero-photo::before, .js .scroll-cue { opacity: 1 !important; }
+  .cursor-glow { display: none; }
+}

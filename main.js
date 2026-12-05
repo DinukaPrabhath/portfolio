@@ -349,9 +349,18 @@ async function copyEmail() {
 
 /* ---------- effects ---------- */
 function initEffects() {
-  // reveal on scroll
-  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
-  $$('.reveal').forEach((el, i) => { el.style.transitionDelay = `${Math.min((i % 6) * 60, 300)}ms`; io.observe(el); });
+  // reveal on scroll - staggered per batch, delay cleared afterwards so hover stays snappy
+  const io = new IntersectionObserver((es) => {
+    es.filter((e) => e.isIntersecting)
+      .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top || a.boundingClientRect.left - b.boundingClientRect.left)
+      .forEach((e, i) => {
+        const el = e.target; io.unobserve(el);
+        el.style.transitionDelay = `${Math.min(i, 5) * 90}ms`;
+        el.classList.add('in');
+        setTimeout(() => (el.style.transitionDelay = ''), 1300);
+      });
+  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+  $$('.reveal').forEach((el) => io.observe(el));
 
   // spotlight cards
   addEventListener('pointermove', (e) => {
@@ -390,10 +399,6 @@ function initEffects() {
   // rotating role
   const w = $('#rotWord'); let ri = 0;
   if (w && !reduce) setInterval(() => { w.classList.add('out'); setTimeout(() => { ri = (ri + 1) % ROLES.length; w.textContent = ROLES[ri]; w.classList.remove('out'); }, 350); }, 2600);
-
-  // hero photo: gentle parallax on scroll
-  const hp = $('.hero-photo');
-  if (hp && !reduce) addEventListener('scroll', () => { const y = scrollY; if (y < innerHeight) hp.style.transform = `translateY(${y * 0.12}px)`; }, { passive: true });
 }
 
 /* ---------- nav / misc ---------- */
@@ -411,6 +416,107 @@ function initNav() {
   if (document.documentElement.dataset.theme === 'light') $('meta[name="theme-color"]').content = '#f5f4ef';
 }
 
+/* ---------- motion layer: intro, parallax, magnetic, polish ---------- */
+function initMotion() {
+  const root = document.documentElement;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fine = matchMedia('(pointer: fine)').matches;
+  const isStatic = root.classList.contains('static');
+
+  // 1) split section headings into masked words
+  if (!isStatic) {
+    let wi = 0;
+    const wrap = (node) => {
+      [...node.childNodes].forEach((n) => {
+        if (n.nodeType === 3) {
+          const frag = document.createDocumentFragment();
+          n.textContent.split(/(\s+)/).forEach((t) => {
+            if (!t) return;
+            if (/^\s+$/.test(t)) { frag.append(' '); return; }
+            const w = document.createElement('span'); w.className = 'w'; w.style.setProperty('--wi', wi++);
+            const s = document.createElement('span'); s.textContent = t; w.append(s); frag.append(w);
+          });
+          n.replaceWith(frag);
+        } else if (n.nodeType === 1 && n.tagName !== 'BR') wrap(n);
+      });
+    };
+    $$('.sec-head h2, .contact-title').forEach((h) => { wi = 0; h.setAttribute('aria-label', h.textContent.trim()); wrap(h); });
+  }
+
+  // 2) page intro (CSS does the choreography once `ready` is set)
+  const go = () => root.classList.add('ready');
+  Promise.race([document.fonts?.ready ?? Promise.resolve(), new Promise((r) => setTimeout(r, 400))]).then(() => requestAnimationFrame(go));
+  setTimeout(go, 2500); // safety net
+
+  if (reduce) return;
+
+  const nav = $('.nav'), menu = $('#mobileMenu');
+  const photo = $('.hero-photo'), copy = $('.hero-copy');
+  const track = $('#marquee');
+  const mq = track?.getAnimations?.()[0];
+
+  // 3) shared rAF loop (only runs while something is moving)
+  const st = { lastY: scrollY, vel: 0, tx: 0, ty: 0, px: 0, py: 0, rate: 1, gx: -999, gy: -999, cx: -999, cy: -999, run: false };
+  const glow = fine ? Object.assign(document.createElement('div'), { className: 'cursor-glow' }) : null;
+  if (glow) document.body.append(glow);
+
+  const kick = () => { if (!st.run) { st.run = true; requestAnimationFrame(tick); } };
+  function tick() {
+    st.run = false;
+    st.px += (st.tx - st.px) * 0.07; st.py += (st.ty - st.py) * 0.07;
+    if (photo) { photo.style.setProperty('--px', st.px.toFixed(4)); photo.style.setProperty('--py', st.py.toFixed(4)); }
+    st.vel *= 0.9;
+    const target = 1 + Math.min(Math.abs(st.vel) * 0.35, 7);
+    st.rate += (target - st.rate) * 0.1;
+    if (mq) mq.playbackRate = st.rate;
+    if (glow) {
+      st.cx += (st.gx - st.cx) * 0.12; st.cy += (st.gy - st.cy) * 0.12;
+      glow.style.transform = `translate3d(${st.cx - 260}px, ${st.cy - 260}px, 0)`;
+    }
+    const moving = Math.abs(st.tx - st.px) > 0.001 || Math.abs(st.ty - st.py) > 0.001 || Math.abs(st.rate - 1) > 0.01
+      || (glow && (Math.abs(st.gx - st.cx) > 0.5 || Math.abs(st.gy - st.cy) > 0.5));
+    if (moving) kick();
+  }
+
+  if (fine) {
+    addEventListener('pointermove', (e) => {
+      st.tx = (e.clientX / innerWidth - 0.5) * 2; st.ty = (e.clientY / innerHeight - 0.5) * 2;
+      st.gx = e.clientX; st.gy = e.clientY;
+      if (st.cx === -999) { st.cx = st.gx; st.cy = st.gy; }
+      glow?.classList.add('on'); kick();
+    }, { passive: true });
+    document.addEventListener('pointerleave', () => { st.tx = st.ty = 0; glow?.classList.remove('on'); kick(); });
+  }
+
+  // 4) scroll: hero fade/parallax, nav hide/show, marquee velocity
+  let ticking = false;
+  const onScroll = () => {
+    const y = scrollY, dy = y - st.lastY; st.lastY = y; st.vel = dy;
+    if (y < innerHeight * 1.1) {
+      const k = Math.min(1, y / (innerHeight * 0.8));
+      if (photo) photo.style.transform = `translate3d(0, ${y * 0.14}px, 0)`;
+      if (copy) { copy.style.opacity = String(1 - k * 0.9); copy.style.transform = `translate3d(0, ${y * -0.12}px, 0)`; }
+    }
+    if (nav && menu?.hidden !== false) {
+      if (y > 480 && dy > 4) nav.classList.add('hide');
+      else if (dy < -4 || y < 200) nav.classList.remove('hide');
+    }
+    ticking = false; kick();
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+
+  // 5) magnetic buttons
+  if (fine) $$('.nav-cta, .round-btn, .to-top').forEach((el) => {
+    el.classList.add('magnetic');
+    el.addEventListener('pointermove', (e) => {
+      const r = el.getBoundingClientRect();
+      const dx = (e.clientX - (r.left + r.width / 2)) * 0.28, dy = (e.clientY - (r.top + r.height / 2)) * 0.34;
+      el.style.translate = `${dx.toFixed(1)}px ${dy.toFixed(1)}px`;
+    });
+    el.addEventListener('pointerleave', () => { el.style.translate = ''; });
+  });
+}
+
 renderProjects();
 renderRest();
 initFilters();
@@ -418,4 +524,5 @@ initLightbox();
 initPalette();
 initNav();
 initEffects();
+initMotion();
 console.log('%cHey there 👋  Like what you see? → dinukaprabhath53@gmail.com', 'font:600 14px system-ui;color:#f05a22;background:#1c1c1c;padding:8px 12px;border-radius:8px');
