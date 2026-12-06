@@ -89,7 +89,6 @@ window.I18N = {
       'contact.copy': 'メールをコピー',
       'contact.loc': '所在地', 'contact.locS': 'スリランカ、ホラナ',
       'footer.name': 'ディヌカ・プラバート',
-      'footer.built': 'HTML、CSS、素のJavaScriptで手作り · Vercelでホスティング',
       'footer.top': 'トップへ戻る ↑',
       'toast.copied': 'メールアドレスをコピーしました！',
 
