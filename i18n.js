@@ -162,8 +162,8 @@ window.I18N = {
           'Vercel向けの<b>バックエンド不要の静的ビルド</b>（カートはlocalStorage）と、フルアプリ用のDockerおよびRender設定を同梱。',
         ],
         caps: [
-          'お客様ログイン',
           'ホーム —「上質なiPhoneを、正直な価格で。」',
+          'お客様ログイン',
           '商品カタログ',
           '注目の端末と選ばれる理由',
           '前金の概要付きカート',
@@ -246,7 +246,7 @@ window.I18N = {
 
     /* ---------- skills (same order as SKILLS) ---------- */
     skills: [
-      { title: '言語', note: 'リポジトリで使われている言語。', items: [['Java', 'iTrust Desktop · DSA'], ['C#', 'iPhone Shop System'], ['PHP', 'iTrust Mobile'], ['JavaScript', 'HomeHero · InsightNow · iTrust Mobile'], ['TypeScript', 'SPRPTA'], ['Python', 'SPRPTAのバックエンドとRAG'], ['SQL', '全プロジェクト + 高度データベース']] },
+      { title: '言語', note: 'リポジトリで使われている言語。', items: [['Java', 'iTrust Desktop · DSA'], ['C#', 'iPhone Shop System'], ['C++', '授業課題と個人学習'], ['PHP', 'iTrust Mobile'], ['JavaScript', 'HomeHero · InsightNow · iTrust Mobile'], ['TypeScript', 'SPRPTA'], ['Python', 'SPRPTAのバックエンドとRAG'], ['SQL', '全プロジェクト + 高度データベース']] },
       { title: 'フロントエンド', note: '使っていて楽しいインターフェース。', items: [['React', 'HomeHero · InsightNow · SPRPTA'], ['Next.js', 'SPRPTA'], ['Tailwind CSS', 'SPRPTA · iTrust Mobile'], ['Blade', 'iTrust Mobile'], ['HTML & CSS', 'あらゆる場面（このサイトも含む）'], ['レスポンシブデザイン', 'iTrust Mobile · InsightNow']] },
       { title: 'バックエンドとAPI', note: 'ロジック、認証、データの流れ。', items: [['Node.js', 'HomeHero · InsightNow'], ['Express', 'HomeHero · InsightNow'], ['Laravel', 'iTrust Mobile'], ['FastAPI', 'SPRPTA'], ['REST API', 'HomeHero · SPRPTA · InsightNow'], ['認証とRBAC', '作成したすべての多権限システム']] },
       { title: 'デスクトップ', note: '業務向けアプリケーション。', items: [['Java Swing', 'iTrust Desktop'], ['JDBC', 'iTrust Desktop'], ['WinForms', 'iPhone Shop System'], ['.NET Framework', 'iPhone Shop System'], ['MVCアーキテクチャ', 'iTrust Desktop · iTrust Mobile']] },

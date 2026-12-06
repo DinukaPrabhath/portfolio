@@ -62,8 +62,8 @@ const PROJECTS = [
     stack: ['Laravel 12', 'PHP 8.2', 'MySQL', 'Blade', 'Tailwind CSS', 'JavaScript', 'Docker'],
     links: [{ label: 'Live demo', href: 'https://itrust-mobile-shop-frontend.vercel.app', live: true }, { label: 'Source', href: `${GH}/itrust-mobile-shop` }],
     shots: [
-      ['itrust-web/login', 'Customer login'],
       ['itrust-web/home', 'Home — “Premium iPhones. Honest prices.”'],
+      ['itrust-web/login', 'Customer login'],
       ['itrust-web/products', 'Product catalogue'],
       ['itrust-web/features', 'Featured phones and why-choose-us'],
       ['itrust-web/cart', 'Cart with advance-payment summary'],
@@ -152,7 +152,7 @@ const TIMELINE = [
 ];
 
 const SKILLS = [
-  { ico: '{ }', title: 'Languages', note: 'What my repos are written in.', items: [['Java', 'iTrust Desktop · DSA'], ['C#', 'iPhone Shop System'], ['PHP', 'iTrust Mobile'], ['JavaScript', 'HomeHero · InsightNow · iTrust Mobile'], ['TypeScript', 'SPRPTA'], ['Python', 'SPRPTA backend & RAG'], ['SQL', 'Every project + Advanced DB']] },
+  { ico: '{ }', title: 'Languages', note: 'What my repos are written in.', items: [['Java', 'iTrust Desktop · DSA'], ['C#', 'iPhone Shop System'], ['C++', 'Coursework & practice'], ['PHP', 'iTrust Mobile'], ['JavaScript', 'HomeHero · InsightNow · iTrust Mobile'], ['TypeScript', 'SPRPTA'], ['Python', 'SPRPTA backend & RAG'], ['SQL', 'Every project + Advanced DB']] },
   { ico: '◐', title: 'Frontend', note: 'Interfaces people enjoy using.', items: [['React', 'HomeHero · InsightNow · SPRPTA'], ['Next.js', 'SPRPTA'], ['Tailwind CSS', 'SPRPTA · iTrust Mobile'], ['Blade', 'iTrust Mobile'], ['HTML & CSS', 'Everywhere — including this site'], ['Responsive design', 'iTrust Mobile · InsightNow']] },
   { ico: '⇄', title: 'Backend & APIs', note: 'Logic, auth and data flow.', items: [['Node.js', 'HomeHero · InsightNow'], ['Express', 'HomeHero · InsightNow'], ['Laravel', 'iTrust Mobile'], ['FastAPI', 'SPRPTA'], ['REST APIs', 'HomeHero · SPRPTA · InsightNow'], ['Auth & RBAC', 'Every multi-role system I built']] },
   { ico: '▦', title: 'Desktop', note: 'Line-of-business apps.', items: [['Java Swing', 'iTrust Desktop'], ['JDBC', 'iTrust Desktop'], ['WinForms', 'iPhone Shop System'], ['.NET Framework', 'iPhone Shop System'], ['MVC architecture', 'iTrust Desktop · iTrust Mobile']] },
@@ -160,7 +160,7 @@ const SKILLS = [
   { ico: '⚙', title: 'Tools & practice', note: 'How the work gets done.', items: [['Git & GitHub', 'All projects'], ['Docker', 'iTrust Mobile'], ['Vercel', 'HomeHero · InsightNow · iTrust · this site'], ['OOP', 'Java & C# projects'], ['UML', 'iPhone Shop System'], ['Networking (DHCP/DNS)', 'Networked deployment project']] },
 ];
 
-const MARQUEE = ['React', 'Next.js', 'TypeScript', 'Laravel', 'FastAPI', 'Node.js', 'Java', 'C# / .NET', 'PostgreSQL', 'pgvector', 'LangChain', 'MySQL', 'Tailwind CSS', 'Express', 'Docker', 'Python'];
+const MARQUEE = ['React', 'Next.js', 'TypeScript', 'Laravel', 'FastAPI', 'Node.js', 'Java', 'C++', 'C# / .NET', 'PostgreSQL', 'pgvector', 'LangChain', 'MySQL', 'Tailwind CSS', 'Express', 'Docker', 'Python'];
 
 const ROLES = ['full-stack web platforms', 'AI-powered document search', 'role-based desktop systems', 'clean, fast dashboards', 'secure, tested backends'];
 
