@@ -19,8 +19,8 @@ const PROJECTS = [
     stack: ['Next.js 16', 'React 19', 'TypeScript', 'Tailwind 4', 'FastAPI', 'PostgreSQL', 'pgvector', 'LangChain', 'Ollama', 'Tesseract OCR'],
     links: [{ label: 'Source', href: `${GH}/sprpta-system` }],
     shots: [
-      ['sprpta/login', 'Sign-in — email or phone'],
       ['sprpta/office-dashboard', 'Office staff dashboard — quick entry and items needing attention'],
+      ['sprpta/login', 'Sign-in — email or phone'],
       ['sprpta/chairman', 'Chairman overview with AI analyst panel'],
       ['sprpta/area-director', 'Area director dashboard — urgent cases waiting for a decision'],
       ['sprpta/complaints', 'Complaints register with status filters'],
@@ -44,8 +44,8 @@ const PROJECTS = [
     stack: ['React', 'Node.js', 'Express', 'PostgreSQL', 'REST API', 'Vercel'],
     links: [{ label: 'Live demo', href: 'https://home-hero-version5-0.vercel.app', live: true }, { label: 'Source', href: `${GH}/homeHeroVersion5.0` }],
     shots: [
-      ['homehero/login', 'Account login'],
       ['homehero/home', 'Landing page — glassmorphism hero'],
+      ['homehero/login', 'Account login'],
       ['homehero/about', 'About — built for the way Sri Lankans care for their homes'],
     ],
   },
@@ -104,8 +104,8 @@ const PROJECTS = [
     stack: ['Java', 'Swing', 'JDBC', 'MySQL', 'MVC', 'PBKDF2'],
     links: [{ label: 'Source', href: `${GH}/iTrustDesktopMVC` }],
     shots: [
-      ['itrust-desktop/login', 'Split-screen login'],
       ['itrust-desktop/dashboard', 'Admin dashboard with live shop statistics'],
+      ['itrust-desktop/login', 'Split-screen login'],
       ['itrust-desktop/phones', 'Phone catalogue management'],
       ['itrust-desktop/billing', 'Point-of-sale billing'],
       ['itrust-desktop/pricing', 'Manager price assignment'],
@@ -126,9 +126,9 @@ const PROJECTS = [
     stack: ['C#', '.NET Framework 4.7.2', 'WinForms', 'Guna UI2', 'MySQL'],
     links: [{ label: 'Source', href: `${GH}/iphone-shop-system` }],
     shots: [
+      ['iphone-shop/manager', 'Manager dashboard with stock charts'],
       ['iphone-shop/login', 'Login'],
       ['iphone-shop/admin', 'Admin dashboard'],
-      ['iphone-shop/manager', 'Manager dashboard with stock charts'],
       ['iphone-shop/cashier', 'Cashier point of sale'],
       ['iphone-shop/inventory', 'Inventory management'],
       ['iphone-shop/analytics', 'Sales analytics with CSV export'],
@@ -210,6 +210,11 @@ function syncMenuAria() {
   const b = $('#menuBtn'), m = $('#mobileMenu'); if (!b || !m) return;
   b.setAttribute('aria-label', m.hidden ? tr('menu.open', 'Open menu') : tr('menu.close', 'Close menu'));
 }
+function syncMotionBtn() {
+  const b = $('#motionToggle'); if (!b) return; const off = document.documentElement.classList.contains('calm');
+  b.textContent = off ? tr('motion.off', 'Animations: off') : tr('motion.on', 'Animations: on');
+  b.setAttribute('aria-pressed', off); b.setAttribute('aria-label', tr('motion.aria', 'Toggle animations'));
+}
 function updateSwitch() { const s = $('#langSwitch'); if (!s) return; s.setAttribute('aria-checked', LANG === 'ja'); s.dataset.lang = LANG; }
 function afterRender() {
   $$('.reveal').forEach((el) => el.classList.add('in'));
@@ -219,7 +224,7 @@ function afterRender() {
 function applyLang() {
   const root = document.documentElement; root.lang = LANG; root.classList.toggle('is-ja', LANG === 'ja');
   if (LANG === 'ja') loadJaFont();
-  applyStatic(); updateSwitch(); renderProjects(); renderRest(); afterRender(); syncMenuAria();
+  applyStatic(); updateSwitch(); syncMotionBtn(); renderProjects(); renderRest(); afterRender(); syncMenuAria();
 }
 function setLang(next) {
   if (next === LANG) return; LANG = next;
@@ -501,6 +506,17 @@ function initNav() {
   $('#themeToggle').onclick = toggleTheme;
   $('#langSwitch').onclick = () => setLang(LANG === 'ja' ? 'en' : 'ja');
   $('#copyEmail').onclick = copyEmail;
+  $('#motionToggle').onclick = () => {
+    const off = document.documentElement.classList.contains('calm');
+    try { localStorage.setItem('dp-calm', off ? '' : '1'); } catch (e) {}
+    location.reload();
+  };
+  // skill chips: tap to open / close the tooltip (iOS Safari doesn't focus non-buttons)
+  document.addEventListener('click', (e) => {
+    const chip = e.target.closest('.chip');
+    $$('.chip.open').forEach((c) => { if (c !== chip) c.classList.remove('open'); });
+    if (chip) chip.classList.toggle('open');
+  });
   $('#year').textContent = new Date().getFullYear();
   if (document.documentElement.dataset.theme === 'light') $('meta[name="theme-color"]').content = '#f5f4ef';
 }
@@ -621,6 +637,7 @@ function initMotion() {
 if (LANG === 'ja') loadJaFont();
 applyStatic();
 updateSwitch();
+syncMotionBtn();
 syncMenuAria();
 renderProjects();
 renderRest();
