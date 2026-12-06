@@ -470,10 +470,9 @@ dialog::backdrop { background: rgba(5, 5, 8, .82); backdrop-filter: blur(8px); }
   .lb-nav { width: 38px; height: 38px; }
   .marquee-track span { font-size: 20px; }
 }
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
-  .reveal { opacity: 1; transform: none; }
-}
+/* calm mode (?calm): no motion at all */
+.calm *, .calm *::before, .calm *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+.calm .reveal { opacity: 1; transform: none; }
 
 /* screenshot mode (?static) */
 .static .hero { min-height: 900px; }
@@ -529,11 +528,9 @@ dialog::backdrop { background: rgba(5, 5, 8, .82); backdrop-filter: blur(8px); }
 .cursor-glow.on { opacity: 1; }
 [data-theme="light"] .cursor-glow { background: radial-gradient(closest-side, rgba(240, 90, 34, .10), transparent); }
 
-@media (prefers-reduced-motion: reduce) {
-  .js .ln > span, .js .intro, .js .w > span { transform: none !important; opacity: 1 !important; }
-  .js .hero-photo img, .js .hero-photo::before, .js .scroll-cue { opacity: 1 !important; }
-  .cursor-glow { display: none; }
-}
+.calm .ln > span, .calm .intro, .calm .w > span { transform: none !important; opacity: 1 !important; }
+.calm .hero-photo img, .calm .hero-photo::before, .calm .scroll-cue, .calm .nav { opacity: 1 !important; }
+.calm .cursor-glow { display: none; }
 
 /* no logo: keep links centred, actions on the right */
 .nav-links { position: absolute; left: 50%; transform: translateX(-50%); }

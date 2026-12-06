@@ -21,6 +21,8 @@
   <link rel="stylesheet" href="/styles.css" />
   <script>
     document.documentElement.classList.add(/[?&]static\b/.test(location.search) ? 'static' : 'js');
+    // Animations always play (OS "reduce motion" is ignored). Opt out with ?calm ; back on with ?calm=0
+    try { const m = location.search.match(/[?&]calm(?:=(\w+))?/); if (m) localStorage.setItem('dp-calm', m[1] === '0' ? '' : '1'); if (localStorage.getItem('dp-calm')) document.documentElement.classList.add('calm'); } catch (e) {}
     try { const t = localStorage.getItem('dp-theme'); if (t) document.documentElement.dataset.theme = t; else if (matchMedia('(prefers-color-scheme: light)').matches) document.documentElement.dataset.theme = 'light'; } catch (e) {}
   </script>
 </head>
