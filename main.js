@@ -176,9 +176,62 @@ const ICON = {
   zoom: '<svg viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>',
 };
 
+
+/* ---------- i18n (English <-> 日本語) ---------- */
+let LANG = document.documentElement.lang === 'ja' ? 'ja' : 'en';
+const J = () => (window.I18N && window.I18N.ja) || { ui: {}, projects: {}, mini: [], timeline: [], skills: [] };
+const tr = (key, en) => (LANG === 'ja' && J().ui[key] != null ? J().ui[key] : en);
+const loc = (p) => {
+  if (LANG !== 'ja') return p;
+  const t = J().projects[p.id]; if (!t) return p;
+  return { ...p, ...t, shots: p.shots.map((s, i) => [s[0], (t.caps && t.caps[i]) || s[1]]), links: p.links.map((l) => ({ ...l, label: tr('link.' + l.label, l.label) })) };
+};
+const ORIG = new WeakMap();
+const orig = (el, k, get) => { let m = ORIG.get(el); if (!m) ORIG.set(el, (m = {})); if (!(k in m)) m[k] = get(); return m[k]; };
+
+function applyStatic() {
+  const ja = LANG === 'ja', D = J().ui;
+  $$('[data-i18n]').forEach((el) => { const en = orig(el, 't', () => el.textContent); const v = ja ? D[el.dataset.i18n] : null; el.textContent = v != null ? v : en; });
+  $$('[data-i18n-html]').forEach((el) => { const en = orig(el, 'h', () => el.innerHTML); const v = ja ? D[el.dataset.i18nHtml] : null; el.innerHTML = v != null ? v : en; el.removeAttribute('aria-label'); });
+  $$('[data-i18n-attr]').forEach((el) => el.dataset.i18nAttr.split(';').forEach((pair) => {
+    const [attr, key] = pair.split(':'); const en = orig(el, 'a:' + attr, () => el.getAttribute(attr) || '');
+    const v = ja ? D[key] : null; el.setAttribute(attr, v != null ? v : en);
+  }));
+  document.title = tr('meta.title', orig(document.documentElement, 'title', () => document.title));
+}
+let jaFontLoaded = false;
+function loadJaFont() {
+  if (jaFontLoaded) return; jaFontLoaded = true;
+  const l = document.createElement('link'); l.rel = 'stylesheet';
+  l.href = 'https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap';
+  document.head.append(l);
+}
+function syncMenuAria() {
+  const b = $('#menuBtn'), m = $('#mobileMenu'); if (!b || !m) return;
+  b.setAttribute('aria-label', m.hidden ? tr('menu.open', 'Open menu') : tr('menu.close', 'Close menu'));
+}
+function updateSwitch() { const s = $('#langSwitch'); if (!s) return; s.setAttribute('aria-checked', LANG === 'ja'); s.dataset.lang = LANG; }
+function afterRender() {
+  $$('.reveal').forEach((el) => el.classList.add('in'));
+  const f = $('.filter.active'); if (f && f.dataset.filter !== 'all') applyFilter(f.dataset.filter);
+  bindChipTips();
+}
+function applyLang() {
+  const root = document.documentElement; root.lang = LANG; root.classList.toggle('is-ja', LANG === 'ja');
+  if (LANG === 'ja') loadJaFont();
+  applyStatic(); updateSwitch(); renderProjects(); renderRest(); afterRender(); syncMenuAria();
+}
+function setLang(next) {
+  if (next === LANG) return; LANG = next;
+  try { localStorage.setItem('dp-lang', next); } catch (e) {}
+  if (reduce) { applyLang(); return; }
+  document.body.classList.add('lang-swap');
+  setTimeout(() => { applyLang(); requestAnimationFrame(() => document.body.classList.remove('lang-swap')); }, 220);
+}
+
 /* ---------- render: projects ---------- */
 function renderProjects() {
-  $('#projects').innerHTML = PROJECTS.map((p, i) => `
+  $('#projects').innerHTML = PROJECTS.map((p0, i) => { const p = loc(p0); return `
     <article class="card spot project ${i % 2 ? 'alt' : ''} reveal" id="p-${p.id}" data-cats="${p.cats.join(' ')}" style="--pa:${p.accent};--spot:${p.accent}">
       <div class="p-body">
         <div class="p-meta"><span class="p-num">${String(i + 1).padStart(2, '0')}</span><span>/</span><span>${p.period}</span><span class="badge">${p.type}</span></div>
@@ -190,27 +243,27 @@ function renderProjects() {
         <div class="p-links">${p.links.map((l) => `<a class="p-link ${l.live ? 'live' : ''}" href="${l.href}" target="_blank" rel="noopener">${l.live ? ICON.ext : ICON.gh}${l.label}</a>`).join('')}</div>
       </div>
       <div class="p-media"><div class="p-media-in">
-        <div class="browser" role="button" tabindex="0" aria-label="Open ${esc(p.title)} screenshots" data-open="${p.id}">
+        <div class="browser" role="button" tabindex="0" aria-label="${esc(tr('open.shots', 'Open {t} screenshots').replace('{t}', p.title))}" data-open="${p.id}">
           <div class="browser-bar"><i></i><i></i><i></i><span>${p.url}</span></div>
-          <div class="browser-shot"><img src="${IMG}/${p.shots[0][0]}.webp" alt="${esc(p.title)} — ${p.shots[0][1]}" loading="${LAZY}" decoding="async" /><span class="zoom-hint">${ICON.zoom} View ${p.shots.length} screens</span></div>
+          <div class="browser-shot"><img src="${IMG}/${p.shots[0][0]}.webp" alt="${esc(p.title)} — ${p.shots[0][1]}" loading="${LAZY}" decoding="async" /><span class="zoom-hint">${ICON.zoom} ${tr('view.screens', 'View {n} screens').replace('{n}', p.shots.length)}</span></div>
         </div>
         <div class="thumbs" role="tablist" aria-label="${esc(p.title)} screenshots">${p.shots.map((s, j) => `<button class="thumb ${j ? '' : 'active'}" data-p="${p.id}" data-i="${j}" aria-label="${s[1]}"><img src="${IMG}/${s[0]}.webp" alt="" loading="${LAZY}" decoding="async" /></button>`).join('')}</div>
         <p class="shot-cap">${p.shots[0][1]}</p>
       </div></div>
-    </article>`).join('');
+    </article>`; }).join('');
 
-  $('#miniProjects').innerHTML = MINI.map((m) => `
+  $('#miniProjects').innerHTML = MINI.map((m0, mi) => { const m = LANG === 'ja' ? { ...m0, ...(J().mini[mi] || {}) } : m0; return `
     <article class="card spot mini reveal" data-cats="${m.cat}">
       <div class="mini-ico">${m.ico}</div>
       <h4>${esc(m.title)}</h4>
       <p>${esc(m.text)}</p>
       <div class="stack">${m.stack.map((s) => `<span>${esc(s)}</span>`).join('')}</div>
-      ${m.href ? `<a class="more" href="${m.href}" target="_blank" rel="noopener">View code ${ICON.ext}</a>` : ''}
-    </article>`).join('');
+      ${m.href ? `<a class="more" href="${m.href}" target="_blank" rel="noopener">${tr('view.code', 'View code')} ${ICON.ext}</a>` : ''}
+    </article>`; }).join('');
 
   // thumbnails
   $$('.thumb').forEach((t) => t.addEventListener('click', () => {
-    const p = PROJECTS.find((x) => x.id === t.dataset.p); const i = +t.dataset.i;
+    const p = loc(PROJECTS.find((x) => x.id === t.dataset.p)); const i = +t.dataset.i;
     const card = $(`#p-${p.id}`); const img = $('.browser-shot img', card);
     $$('.thumb', card).forEach((b) => b.classList.toggle('active', b === t));
     img.style.opacity = 0;
@@ -226,33 +279,37 @@ function renderProjects() {
 }
 
 /* ---------- filters ---------- */
+function applyFilter(k) {
+  $$('.project, .mini').forEach((el) => {
+    const show = k === 'all' || el.dataset.cats.split(' ').includes(k);
+    el.classList.toggle('hide', !show); el.style.display = show ? '' : 'none';
+    if (show) el.classList.add('in');
+  });
+}
 function initFilters() {
   $$('.filter').forEach((f) => f.addEventListener('click', () => {
     $$('.filter').forEach((x) => { x.classList.toggle('active', x === f); x.setAttribute('aria-selected', x === f); });
-    const k = f.dataset.filter;
-    $$('.project, .mini').forEach((el) => {
-      const show = k === 'all' || el.dataset.cats.split(' ').includes(k);
-      el.classList.toggle('hide', !show); el.style.display = show ? '' : 'none';
-      if (show) el.classList.add('in');
-    });
+    applyFilter(f.dataset.filter);
   }));
 }
 
 /* ---------- timeline / skills / marquee ---------- */
 function renderRest() {
-  $('#timeline').innerHTML = TIMELINE.map((t) => `
+  const ja = LANG === 'ja';
+  $('#timeline').innerHTML = TIMELINE.map((t0, i) => { const t = ja ? { ...t0, ...(J().timeline[i] || {}) } : t0; return `
     <li class="tl reveal" style="--tc:${t.c}">
       <time>${t.when}</time>
       <h4>${t.id ? `<a href="#p-${t.id}">${t.title}</a>` : t.title}</h4>
       <p>${t.text}</p>
-    </li>`).join('');
+    </li>`; }).join('');
 
-  $('#skillGroups').innerHTML = SKILLS.map((g) => `
+  const usedIn = tr('used.in', 'Used in:');
+  $('#skillGroups').innerHTML = SKILLS.map((g0, i) => { const g = ja ? { ...g0, ...(J().skills[i] || {}) } : g0; return `
     <article class="card spot skill-group reveal">
       <h3><span class="sg-ico">${g.ico}</span>${g.title}</h3>
       <p>${g.note}</p>
-      <div class="chips">${g.items.map(([n, used]) => `<span class="chip" tabindex="0">${esc(n)}<span class="tip">Used in: ${esc(used)}</span></span>`).join('')}</div>
-    </article>`).join('');
+      <div class="chips">${g.items.map(([n, used]) => `<span class="chip" tabindex="0">${esc(n)}<span class="tip">${usedIn} ${esc(used)}</span></span>`).join('')}</div>
+    </article>`; }).join('');
 
   const words = MARQUEE.map((w) => `<span>${esc(w)}</span>`).join('');
   $('#marquee').innerHTML = words + words;
@@ -261,7 +318,7 @@ function renderRest() {
 /* ---------- lightbox ---------- */
 const lb = { el: null, p: null, i: 0 };
 function openLightbox(id, i = 0) {
-  lb.p = PROJECTS.find((x) => x.id === id); lb.i = i; showShot();
+  lb.p = loc(PROJECTS.find((x) => x.id === id)); lb.i = i; showShot();
   if (!lb.el.open) lb.el.showModal();
 }
 function showShot() {
@@ -290,24 +347,28 @@ function initLightbox() {
 function initPalette() {
   const pal = $('#palette'), input = $('#palInput'), list = $('#palList');
   const go = (h) => () => { pal.close(); location.hash = h; };
-  const cmds = [
-    ...[['Home', '#home', '⌂'], ['About', '#about', '◎'], ['Work', '#work', '▤'], ['Journey', '#journey', '↗'], ['Skills', '#skills', '✦'], ['Contact', '#contact', '✉']].map(([t, h, i]) => ({ g: 'Sections', t, i, run: go(h) })),
-    ...PROJECTS.map((p) => ({ g: 'Projects', t: p.title, i: '◆', hint: p.stack.slice(0, 2).join(' · '), k: p.stack.join(' ') + ' ' + p.cats.join(' '), run: go(`#p-${p.id}`) })),
-    ...PROJECTS.map((p) => ({ g: 'Screenshots', t: `View ${p.title} screens`, i: '▣', run: () => { pal.close(); openLightbox(p.id); } })),
-    { g: 'Actions', t: 'Copy email address', i: '⧉', run: () => { pal.close(); copyEmail(); } },
-    { g: 'Actions', t: 'Toggle light / dark theme', i: '◐', run: () => { pal.close(); toggleTheme(); } },
-    { g: 'Actions', t: 'Open GitHub profile', i: '↗', run: () => { pal.close(); window.open(GH, '_blank', 'noopener'); } },
-    { g: 'Actions', t: 'Open LinkedIn profile', i: '↗', run: () => { pal.close(); window.open('https://www.linkedin.com/in/dinukaprabhath/', '_blank', 'noopener'); } },
-  ];
+  const getCmds = () => {
+    const secs = [['nav.home', 'Home', '#home', '⌂'], ['nav.about', 'About', '#about', '◎'], ['nav.work', 'Work', '#work', '▤'], ['nav.journey', 'Journey', '#journey', '↗'], ['nav.skills', 'Skills', '#skills', '✦'], ['nav.contact', 'Contact', '#contact', '✉']];
+    const gA = tr('pal.actions', 'Actions');
+    return [
+      ...secs.map(([k, en, h, i]) => ({ g: tr('pal.sections', 'Sections'), t: tr(k, en), i, run: go(h) })),
+      ...PROJECTS.map((p0) => { const p = loc(p0); return { g: tr('pal.projects', 'Projects'), t: p.title, i: '◆', hint: p.stack.slice(0, 2).join(' · '), k: p.stack.join(' ') + ' ' + p.cats.join(' '), run: go(`#p-${p.id}`) }; }),
+      ...PROJECTS.map((p0) => { const p = loc(p0); return { g: tr('pal.screens', 'Screenshots'), t: tr('pal.view', 'View {t} screens').replace('{t}', p.title), i: '▣', run: () => { pal.close(); openLightbox(p.id); } }; }),
+      { g: gA, t: tr('pal.copy', 'Copy email address'), i: '⧉', run: () => { pal.close(); copyEmail(); } },
+      { g: gA, t: tr('pal.theme', 'Toggle light / dark theme'), i: '◐', run: () => { pal.close(); toggleTheme(); } },
+      { g: gA, t: tr('pal.gh', 'Open GitHub profile'), i: '↗', run: () => { pal.close(); window.open(GH, '_blank', 'noopener'); } },
+      { g: gA, t: tr('pal.li', 'Open LinkedIn profile'), i: '↗', run: () => { pal.close(); window.open('https://www.linkedin.com/in/dinukaprabhath/', '_blank', 'noopener'); } },
+    ];
+  };
   let shown = [], sel = 0;
   const render = () => {
     const q = input.value.trim().toLowerCase();
-    shown = cmds.filter((c) => !q || (c.t + ' ' + c.g + ' ' + (c.hint || '') + ' ' + (c.k || '')).toLowerCase().includes(q));
+    shown = getCmds().filter((c) => !q || (c.t + ' ' + c.g + ' ' + (c.hint || '') + ' ' + (c.k || '')).toLowerCase().includes(q));
     sel = Math.min(sel, Math.max(0, shown.length - 1));
-    if (!shown.length) { list.innerHTML = '<li class="pal-empty">No results — try “java”, “ai” or “contact”.</li>'; return; }
+    if (!shown.length) { list.innerHTML = `<li class="pal-empty">${esc(tr('pal.empty', 'No results — try “java”, “ai” or “contact”.'))}</li>`; return; }
     let g = '', html = '';
     shown.forEach((c, i) => {
-      if (c.g !== g) { g = c.g; html += `<li class="pal-group">${g}</li>`; }
+      if (c.g !== g) { g = c.g; html += `<li class="pal-group">${esc(g)}</li>`; }
       html += `<li class="pal-item" role="option" data-i="${i}" aria-selected="${i === sel}"><span class="pi">${c.i}</span>${esc(c.t)}${c.hint ? `<small>${esc(c.hint)}</small>` : ''}</li>`;
     });
     list.innerHTML = html;
@@ -343,11 +404,27 @@ let toastT;
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2200); }
 async function copyEmail() {
   const email = $('#copyEmail').dataset.email;
-  try { await navigator.clipboard.writeText(email); toast('Email copied — talk soon!'); }
+  try { await navigator.clipboard.writeText(email); toast(tr('toast.copied', 'Email copied — talk soon!')); }
   catch { toast(email); }
 }
 
 /* ---------- effects ---------- */
+/* skill tooltips: keep inside the screen (tap on touch, hover on desktop) */
+function bindChipTips() {
+  $$('.chip').forEach((c) => {
+    const tip = $('.tip', c); if (!tip) return;
+    const fit = () => {
+      tip.style.marginLeft = '0px';
+      const r = c.getBoundingClientRect(), w = Math.min(tip.offsetWidth, innerWidth - 24);
+      const left = r.left + r.width / 2 - w / 2;
+      const shift = Math.max(12 - left, 0) - Math.max(left + w - (innerWidth - 12), 0);
+      tip.style.marginLeft = `${Math.round(shift)}px`;
+    };
+    c.addEventListener('pointerenter', fit); c.addEventListener('focus', fit);
+  });
+}
+
+
 function initEffects() {
   // reveal on scroll - staggered per batch, delay cleared afterwards so hover stays snappy
   const io = new IntersectionObserver((es) => {
@@ -362,18 +439,7 @@ function initEffects() {
   }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
   $$('.reveal').forEach((el) => io.observe(el));
 
-  // skill tooltips: keep inside the screen (tap on touch, hover on desktop)
-  $$('.chip').forEach((c) => {
-    const tip = $('.tip', c); if (!tip) return;
-    const fit = () => {
-      tip.style.marginLeft = '0px';
-      const r = c.getBoundingClientRect(), w = Math.min(tip.offsetWidth, innerWidth - 24);
-      const left = r.left + r.width / 2 - w / 2;
-      const shift = Math.max(12 - left, 0) - Math.max(left + w - (innerWidth - 12), 0);
-      tip.style.marginLeft = `${Math.round(shift)}px`;
-    };
-    c.addEventListener('pointerenter', fit); c.addEventListener('focus', fit);
-  });
+  bindChipTips();
 
   // spotlight cards
   addEventListener('pointermove', (e) => {
@@ -384,15 +450,16 @@ function initEffects() {
 
   // scroll progress + nav state + active link
   const bar = $('.progress span'), nav = $('.nav');
-  const links = $$('.nav-links a');
-  const secs = links.map((a) => $(a.getAttribute('href')));
+  const links = $$('.nav-links a, .mm-links a');
+  const hrefs = [...new Set(links.map((a) => a.getAttribute('href')))];
+  const secs = hrefs.map((h) => $(h));
   let ticking = false;
   const onScroll = () => {
     const h = document.documentElement; const p = h.scrollTop / (h.scrollHeight - h.clientHeight || 1);
     bar.style.transform = `scaleX(${p})`;
     nav.classList.toggle('scrolled', h.scrollTop > 20);
-    let cur = -1; secs.forEach((s, i) => { if (s && s.getBoundingClientRect().top < innerHeight * 0.4) cur = i; });
-    links.forEach((a, i) => a.classList.toggle('active', i === cur));
+    let cur = ''; hrefs.forEach((h, i) => { const s = secs[i]; if (s && s.getBoundingClientRect().top < innerHeight * 0.4) cur = h; });
+    links.forEach((a) => a.classList.toggle('active', a.getAttribute('href') === cur));
     ticking = false;
   };
   addEventListener('scroll', () => { if (!ticking) { requestAnimationFrame(onScroll); ticking = true; } }, { passive: true });
@@ -416,14 +483,23 @@ function initEffects() {
 
 /* ---------- nav / misc ---------- */
 function initNav() {
-  const btn = $('#menuBtn'), menu = $('#mobileMenu');
-  const setMenu = (open) => { menu.hidden = !open; btn.setAttribute('aria-expanded', open); btn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu'); btn.classList.toggle('open', open); };
+  const btn = $('#menuBtn'), menu = $('#mobileMenu'), back = $('#mmBackdrop');
+  let openY = 0;
+  const setMenu = (open) => {
+    menu.hidden = !open; back.hidden = !open;
+    btn.setAttribute('aria-expanded', open); btn.classList.toggle('open', open);
+    document.documentElement.classList.toggle('menu-open', open);
+    openY = scrollY; syncMenuAria();
+  };
   btn.onclick = (e) => { e.stopPropagation(); setMenu(menu.hidden); };
   $$('a', menu).forEach((a) => a.addEventListener('click', () => setMenu(false)));
+  back.addEventListener('click', () => setMenu(false));
   document.addEventListener('click', (e) => { if (!menu.hidden && !menu.contains(e.target)) setMenu(false); });
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) setMenu(false); });
   addEventListener('resize', () => { if (innerWidth > 900 && !menu.hidden) setMenu(false); });
+  addEventListener('scroll', () => { if (!menu.hidden && Math.abs(scrollY - openY) > 90) setMenu(false); }, { passive: true });
   $('#themeToggle').onclick = toggleTheme;
+  $('#langSwitch').onclick = () => setLang(LANG === 'ja' ? 'en' : 'ja');
   $('#copyEmail').onclick = copyEmail;
   $('#year').textContent = new Date().getFullYear();
   if (document.documentElement.dataset.theme === 'light') $('meta[name="theme-color"]').content = '#f5f4ef';
@@ -437,7 +513,7 @@ function initMotion() {
   const isStatic = root.classList.contains('static');
 
   // 1) split section headings into masked words
-  if (!isStatic) {
+  if (!isStatic && LANG !== 'ja') {
     let wi = 0;
     const wrap = (node) => {
       [...node.childNodes].forEach((n) => {
@@ -542,6 +618,10 @@ function initMotion() {
   });
 }
 
+if (LANG === 'ja') loadJaFont();
+applyStatic();
+updateSwitch();
+syncMenuAria();
 renderProjects();
 renderRest();
 initFilters();
