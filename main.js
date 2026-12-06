@@ -19,8 +19,8 @@ const PROJECTS = [
     stack: ['Next.js 16', 'React 19', 'TypeScript', 'Tailwind 4', 'FastAPI', 'PostgreSQL', 'pgvector', 'LangChain', 'Ollama', 'Tesseract OCR'],
     links: [{ label: 'Source', href: `${GH}/sprpta-system` }],
     shots: [
-      ['sprpta/office-dashboard', 'Office staff dashboard — quick entry and items needing attention'],
       ['sprpta/login', 'Sign-in — email or phone'],
+      ['sprpta/office-dashboard', 'Office staff dashboard — quick entry and items needing attention'],
       ['sprpta/chairman', 'Chairman overview with AI analyst panel'],
       ['sprpta/area-director', 'Area director dashboard — urgent cases waiting for a decision'],
       ['sprpta/complaints', 'Complaints register with status filters'],
@@ -104,8 +104,8 @@ const PROJECTS = [
     stack: ['Java', 'Swing', 'JDBC', 'MySQL', 'MVC', 'PBKDF2'],
     links: [{ label: 'Source', href: `${GH}/iTrustDesktopMVC` }],
     shots: [
-      ['itrust-desktop/dashboard', 'Admin dashboard with live shop statistics'],
       ['itrust-desktop/login', 'Split-screen login'],
+      ['itrust-desktop/dashboard', 'Admin dashboard with live shop statistics'],
       ['itrust-desktop/phones', 'Phone catalogue management'],
       ['itrust-desktop/billing', 'Point-of-sale billing'],
       ['itrust-desktop/pricing', 'Manager price assignment'],
@@ -126,8 +126,8 @@ const PROJECTS = [
     stack: ['C#', '.NET Framework 4.7.2', 'WinForms', 'Guna UI2', 'MySQL'],
     links: [{ label: 'Source', href: `${GH}/iphone-shop-system` }],
     shots: [
-      ['iphone-shop/manager', 'Manager dashboard with stock charts'],
       ['iphone-shop/login', 'Login'],
+      ['iphone-shop/manager', 'Manager dashboard with stock charts'],
       ['iphone-shop/admin', 'Admin dashboard'],
       ['iphone-shop/cashier', 'Cashier point of sale'],
       ['iphone-shop/inventory', 'Inventory management'],
